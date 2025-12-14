@@ -3113,6 +3113,15 @@ class SongSelect{
 	
 	getLocalTitle(title, titleLang){
 		if(titleLang){
+			if(strings.id === "cn"){
+				if(titleLang.cn){
+					return titleLang.cn
+				}
+				if(titleLang.ja){
+					return titleLang.ja
+				}
+				return title
+			}
 			for(var id in titleLang){
 				if(id === "en" && strings.preferEn && !(strings.id in titleLang) && titleLang.en || id === strings.id && titleLang[id]){
 					return titleLang[id]
