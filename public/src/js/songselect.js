@@ -3336,12 +3336,11 @@ class SongSelect {
 	}
 	toLeaderboard() {
 		var songId = this.songs[this.selectedSong].id
-		// Only allow leaderboard for server songs with numeric IDs
-		if (!songId || typeof songId !== 'number' || isNaN(songId)) {
-			// Show alert for custom/local songs
-			alert("排行榜仅支持服务器歌曲\nLeaderboard only available for server songs")
+		// Allow leaderboard for any song with an ID (numeric or hash)
+		if (!songId) {
 			return
 		}
+
 		// Default to first available difficulty if not in a valid difficulty selection
 		var selectedDiff = this.selectedDiff - this.diffOptions.length
 		if (selectedDiff < 0) {

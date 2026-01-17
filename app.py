@@ -858,7 +858,6 @@ def route_api_leaderboard_submit():
         
         return jsonify({'status': 'ok', 'message': 'score_submitted'})
 
-
 @app.route(basedir + 'api/leaderboard/get')
 def route_api_leaderboard_get():
     song_id = request.args.get('song_id', None)
@@ -867,10 +866,13 @@ def route_api_leaderboard_get():
     if not song_id or not difficulty:
         return abort(400)
     
+    # Accept both numeric IDs and hash strings
+    # Try to convert to int if possible, otherwise use as string
     try:
         song_id = int(song_id)
-    except:
-        return abort(400)
+    except (ValueError, TypeError):
+        # Keep as string (hash ID)
+        pass
     
     # Validate difficulty
     valid_difficulties = ['easy', 'normal', 'hard', 'oni', 'ura']
@@ -899,6 +901,7 @@ def route_api_leaderboard_get():
         entry['rank'] = i + 1
     
     return jsonify({'status': 'ok', 'leaderboard': leaderboard, 'month': current_month})
+
 
 
 @app.route(basedir + 'privacy')
