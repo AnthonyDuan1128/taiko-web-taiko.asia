@@ -43,9 +43,8 @@ class LeaderboardUI {
         this.songSelect.leaderboardActive = false
     }
 
-    async fetchData(songId, difficulty) {
-        try {
-            const response = await loader.ajax(`api/leaderboard/get?song_id=${songId}&difficulty=${difficulty}`)
+    fetchData(songId, difficulty) {
+        loader.ajax(gameConfig.basedir + `api/leaderboard/get?song_id=${songId}&difficulty=${difficulty}`).then(response => {
             const data = JSON.parse(response)
             if (data.status === 'ok') {
                 this.leaderboardData = data.leaderboard
@@ -57,10 +56,10 @@ class LeaderboardUI {
                 const viewHeight = this.height - this.headerHeight - this.padding * 2
                 this.maxScroll = Math.max(0, totalHeight - viewHeight)
             }
-        } catch (e) {
-            console.error(e)
+        }).catch(e => {
+            console.error("Leaderboard fetch error:", e)
             this.loading = false
-        }
+        })
     }
 
     draw(ctx, winW, winH, pixelRatio) {

@@ -995,20 +995,31 @@ class Scoresheet {
 			hash: song.hash
 		}
 
-		loader.ajax("api/leaderboard/submit", request => {
-			request.open("POST", "api/leaderboard/submit")
-			request.setRequestHeader("Content-Type", "application/json")
-			request.send(JSON.stringify(body))
-		}).then(response => {
-			var data = JSON.parse(response)
-			if (data.status === "ok" && data.new_record && data.rank) {
-				this.leaderboardResult = {
-					rank: data.rank
+		loader.getCsrfToken().then(token => {
+			var request = new XMLHttpRequest()
+			request.open("POST", gameConfig.basedir + "api/leaderboard/submit")
+			pageEvents.load(request).then(() => {
+				if (request.status === 200) {
+					try {
+						var data = JSON.parse(request.response)
+						if (data.status === "ok" && data.new_record && data.rank) {
+							this.leaderboardResult = {
+								rank: data.rank
+							}
+							assets.sounds["se_results_crown"].play()
+						}
+					} catch (e) {
+						console.error("Leaderboard response parse error:", e)
+					}
 				}
-				assets.sounds["se_results_crown"].play()
-			}
+			}).catch(e => {
+				console.error("Leaderboard submit failed:", e)
+			})
+			request.setRequestHeader("Content-Type", "application/json;charset=UTF-8")
+			request.setRequestHeader("X-CSRFToken", token)
+			request.send(JSON.stringify(body))
 		}).catch(e => {
-			console.error("Leaderboard submit failed", e)
+			console.error("Failed to get CSRF token:", e)
 		})
 	}
 
